@@ -8,7 +8,7 @@ import assert from "assert";
 export class SubchunkHandler {
   static register(client: BedrockClientBase) {
     const handler = new SubchunkHandler(client);
-    client.serverEvents.on("subchunk", (packet) => handler.handle(packet));
+    client.serverEvents.on("subchunk", (packet, buffer) => handler.handle(packet, buffer));
   }
 
   private client: BedrockClientBase;
@@ -16,7 +16,7 @@ export class SubchunkHandler {
     this.client = client;
   }
 
-  async handle(packet: protocolTypes.packet_subchunk) {
+  async handle(packet: protocolTypes.packet_subchunk, buffer: Buffer) {
     const world = this.client.state.world.world;
     const blobStore = this.client.state.world.blobStore;
     const cachingEnabled = this.client.state.world.cachingEnabled;
@@ -33,7 +33,7 @@ export class SubchunkHandler {
             await this.loadCached(cc, x, y, z, entry.blob_id, entry.payload);
           } else {
             await cc.networkDecodeSubChunkNoCache(y, entry.payload);
-            world.emit("chunkColumnLoad", new Vec3(x, y, z));
+            world.emit("chunkColumnLoad", new Vec3(x * 16, y, z * 16));
           }
         }
       }

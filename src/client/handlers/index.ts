@@ -41,7 +41,7 @@ import { SetEntityLinkHandler } from "./set_entity_link.ts";
 import { SetHealthHandler } from "./not_used/set_health.ts";
 import { SetSpawnPositionHandler } from "./not_used/set_spawn_position.ts";
 import { AnimateHandler } from "./not_used/animate.ts";
-import { RespawnHandler } from "./not_used/respawn.ts";
+import { RespawnHandler } from "./respawn.ts";
 import { ContainerOpenHandler } from "./not_used/container_open.ts";
 import { ContainerCloseHandler } from "./not_used/container_close.ts";
 import { PlayerHotbarHandler } from "./not_used/player_hotbar.ts";

@@ -1,5 +1,5 @@
-import type { protocolTypes } from "../../../types/protocol.js";
-import type { BedrockClientBase } from "../../bedrock-client-base.ts";
+import type { protocolTypes } from "../../types/protocol.js";
+import type { BedrockClientBase } from "../bedrock-client-base.ts";
 
 export class RespawnHandler {
   static register(client: BedrockClientBase) {

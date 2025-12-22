@@ -7,7 +7,7 @@ import { setupWebView } from "./web-view/view.ts";
 // const client = new BedrockProxyClient({
 //   saveDump: true,
 //   relayOptions: {
-//     version: "1.21.111",
+//     version: "1.21.130",
 //     host: "0.0.0.0",
 //     port: 19150,
 //     enableChunkCaching: false,
@@ -40,5 +40,5 @@ import { setupWebView } from "./web-view/view.ts";
 client.serverEvents.on("start_game", () => {
   setTimeout(() => {
     setupWebView(client, { firstPerson: false, port: 3000, prefix: "", viewDistance: 6 });
-  }, 5000);
+  }, 0);
 });

@@ -5,6 +5,7 @@ import type { BedrockEntity } from "../types/bedrock-entity.ts";
 import type { BedrockClientBase } from "../client/bedrock-client-base.ts";
 import { Vec3 } from "vec3";
 import type { Socket } from "socket.io";
+import type { BlockConverter } from "./block-converter.ts";
 
 export function getBufferFromStream(stream: any) {
   return new Promise((resolve, reject) => {
@@ -70,11 +71,13 @@ export class WorldView extends EventEmitter {
   lastPos: Vec3;
   emitter: Socket;
   listeners: any;
+  blockConverter: BlockConverter;
 
-  constructor(world: WorldSync, viewDistance: number, position = new Vec3(0, 0, 0), emitter: Socket) {
+  constructor(world: WorldSync, blockConverter: BlockConverter, viewDistance: number, position = new Vec3(0, 0, 0), emitter: Socket) {
     super();
     this.world = world;
     this.viewDistance = viewDistance;
+    this.blockConverter = blockConverter;
     this.loadedChunks = {};
     this.lastPos = new Vec3(0, 0, 0).update(position);
     this.emitter = emitter || this;
@@ -83,9 +86,10 @@ export class WorldView extends EventEmitter {
     this.emitter.on("mouseClick", async (click: any) => {
       const ori = new Vec3(click.origin.x, click.origin.y, click.origin.z);
       const dir = new Vec3(click.direction.x, click.direction.y, click.direction.z);
-      const block = await this.world.raycast(ori, dir, 256);
-      if (!block) return;
-      this.emit("blockClicked", block, block.face, click.button);
+      const bedrockBlock = await this.world.raycast(ori, dir, 256);
+      if (!bedrockBlock) return;
+      const javaBlock = this.blockConverter.getJavaBlockByBedrockId(bedrockBlock.stateId);
+      this.emit("blockClicked", javaBlock, bedrockBlock.face, click.button);
     });
   }
 
@@ -112,9 +116,10 @@ export class WorldView extends EventEmitter {
       chunkColumnLoad: function (pos: any) {
         worldView.loadChunk(pos);
       },
-      blockUpdate: function (oldBlock: any, newBlock: any) {
+      blockUpdate: (oldBlock: any, newBlock: any) => {
         const stateId = newBlock.stateId ? newBlock.stateId : (newBlock.type << 4) | newBlock.metadata;
-        worldView.emitter.emit("blockUpdate", { pos: oldBlock.position, stateId });
+        const javaState = this.blockConverter.getJavaStateId(stateId);
+        worldView.emitter.emit("blockUpdate", { pos: oldBlock.position, javaState });
       },
     };
 
@@ -164,8 +169,9 @@ export class WorldView extends EventEmitter {
     if (dx < this.viewDistance && dz < this.viewDistance) {
       const column = await this.world.getColumnAt(pos);
       if (column) {
-        const chunk = column.toJson();
-        this.emitter.emit("loadChunk", { x: pos.x, z: pos.z, chunk });
+        const javaColumn = this.blockConverter.convertColumn(column);
+        const javaChunk = javaColumn.toJson();
+        this.emitter.emit("loadChunk", { x: pos.x, z: pos.z, chunk: javaChunk });
         this.loadedChunks[`${pos.x},${pos.z}`] = true;
       }
     }

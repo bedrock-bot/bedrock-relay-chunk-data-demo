@@ -7,7 +7,7 @@ import assert from "assert";
 export class LevelChunkHandler {
   static register(client: BedrockClientBase) {
     const handler = new LevelChunkHandler(client);
-    client.serverEvents.on("level_chunk", (packet) => handler.handle(packet));
+    client.serverEvents.on("level_chunk", (packet, buffer) => handler.handle(packet, buffer));
   }
 
   private client: BedrockClientBase;
@@ -15,7 +15,7 @@ export class LevelChunkHandler {
     this.client = client;
   }
 
-  async handle(packet: protocolTypes.packet_level_chunk) {
+  async handle(packet: protocolTypes.packet_level_chunk, buffer: Buffer) {
     const world = this.client.state.world.world;
     const blobStore = this.client.state.world.blobStore;
     const cachingEnabled = this.client.state.world.cachingEnabled;

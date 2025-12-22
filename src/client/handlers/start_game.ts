@@ -27,6 +27,8 @@ export class StartGameHandler {
     this.client.state.entities.entity.type = "player";
     this.client.state.entities.entity.name = "player";
 
+    this.client.clientEvents.emit("move", this.client.state.entities.entity.position);
+
     this.client.queue("serverbound_loading_screen", { type: 1 });
     this.client.queue("serverbound_loading_screen", { type: 2 });
     this.client.queue("interact", {
